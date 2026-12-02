@@ -162,13 +162,20 @@ export async function POST(req) {
             //  G Cloud API (প্রিটা কোয়ালটির জন্য আলদা)
             try {
               if (process.env.GCLOUD_API_KEY) {
-                const gcloudBase = process.env.GCLOUD_API_BASE || 'https://gcloud.sbs';
+                const gcloudBase = (process.env.GCLOUD_API_BASE || 'https://gcloud.cyou').replace(/\/+$/, '');
                 const gcApiUrl = `${gcloudBase}/api/v1/create/?drive_id=${currentDriveId}&api_key=${process.env.GCLOUD_API_KEY}`;
                 const gcRes = await fetch(gcApiUrl);
                 const gcData = await gcRes.json();
-                if (gcData?.success && gcData?.data?.download_url) gcloudLink = gcData.data.download_url;
+                const gcUrl = gcData?.data?.download_url || gcData?.data?.url || gcData?.download_url || gcData?.url;
+                if (gcUrl) {
+                  gcloudLink = gcUrl;
+                } else {
+                  console.error("[GCloud API Unexpected Response]", gcData);
+                }
               }
-            } catch (err) { }
+            } catch (err) {
+              console.error("[GCloud API Error]", err?.message || err);
+            }
 
             finalQualitiesArray.push({
               quality: q.quality,
@@ -196,6 +203,7 @@ export async function POST(req) {
               movieName: mainMovieName,
               qualities: finalQualitiesArray,
               driveLink: finalQualitiesArray[0].driveLink,
+              gcloudLink: finalQualitiesArray[0].gcloudLink,
               fileSize: finalQualitiesArray[0].fileSize,
             }
           );
