@@ -86,26 +86,40 @@ export async function POST(req) {
 
           console.log(`[API Queue] Fetching Abyss Player ID ONLY ONCE for Master ID: ${masterDriveId}`);
 
-          // 🟢 Abyss Upload (ুপের বারে এবারই ক হবে)
-          if (process.env.ABYSS_EMAIL && process.env.ABYSS_PASSWORD) {
+          // 🟢 Abyss Upload (আগে ABYSS_API_KEY, না থাকলে email/password দিয়ে login)
+          if (process.env.ABYSS_API_KEY || (process.env.ABYSS_EMAIL && process.env.ABYSS_PASSWORD)) {
             try {
-              const abyssApiBase = process.env.ABYSS_API_BASE || 'https://api.abyss.to';
-              const authRes = await fetch(`${abyssApiBase}/auth/login`, {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: process.env.ABYSS_EMAIL, password: process.env.ABYSS_PASSWORD })
-              });
-              const authData = await authRes.json();
-              if (authData?.token) {
-                const abyssApiBase = process.env.ABYSS_API_BASE || 'https://api.abyss.to';
-                const abyssRes = await fetch(`${abyssApiBase}/v1/remote/drive/${masterDriveId}`, {
-                  method: 'POST', headers: { 'Authorization': `Bearer ${authData.token}`, 'Content-Type': 'application/json' }
+              const abyssApiBase = (process.env.ABYSS_API_BASE || 'https://api.abyss.to').replace(/\/+$/, '');
+              let abyssToken = process.env.ABYSS_API_KEY || null;
+
+              if (!abyssToken && process.env.ABYSS_EMAIL && process.env.ABYSS_PASSWORD) {
+                const authRes = await fetch(`${abyssApiBase}/auth/login`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ email: process.env.ABYSS_EMAIL, password: process.env.ABYSS_PASSWORD })
                 });
+                const authData = await authRes.json();
+                if (authData?.token) abyssToken = authData.token;
+                else console.error("[Abyss Auth Failed]", authData);
+              }
+
+              if (abyssToken) {
+                const abyssRes = await fetch(`${abyssApiBase}/v1/remote/drive/${masterDriveId}`, {
+                  method: 'POST',
+                  headers: { 'Authorization': `Bearer ${abyssToken}`, 'Content-Type': 'application/json' }
+                });
+                const abyssText = await abyssRes.text();
                 if (abyssRes.ok) {
-                  const abyssDataFinal = JSON.parse(await abyssRes.text());
-                  if (abyssDataFinal?.id) masterAbyssId = abyssDataFinal.id;
+                  const abyssDataFinal = JSON.parse(abyssText);
+                  masterAbyssId = abyssDataFinal?.id || abyssDataFinal?.slug || null;
+                  if (!masterAbyssId) console.error("[Abyss Unexpected Response]", abyssDataFinal);
+                } else {
+                  console.error(`[Abyss Upload Failed ${abyssRes.status}]`, abyssText);
                 }
               }
-            } catch (e) { console.error("Abyss Failed", e); }
+            } catch (e) {
+              console.error("Abyss Failed", e?.message || e);
+            }
           }
 
           // 🚀 ২. এার লুপ ালি়ে বাকি API গুো কোয়ালট অনুযায়ী চ করবো
@@ -206,6 +220,7 @@ export async function POST(req) {
               qualities: finalQualitiesArray,
               driveLink: finalQualitiesArray[0].driveLink,
               gcloudLink: finalQualitiesArray[0].gcloudLink,
+              abyssId: masterAbyssId,
               fileSize: finalQualitiesArray[0].fileSize,
             }
           );
