@@ -32,7 +32,7 @@ export default function LoginPage() {
 
         {/* Footer */}
         <div className="mt-8 text-center text-sm text-gray-400">
-          <p>Powered by DriveCloud Engine</p>
+          <p>Powered by MovieNewsBD Engine</p>
         </div>
       </div>
     </div>

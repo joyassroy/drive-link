@@ -2,16 +2,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 
-// 🚀 Premium SVG Icons
-const IconLightningCloud = () => ( <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 9" /><polyline points="13 11 9 17 15 17 11 23" /></svg> );
-const IconRocket = () => ( <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2l.5-.5a1.5 1.5 0 0 1 0-2.12l5.66-5.66a1.5 1.5 0 0 1 2.12 0l2.12 2.12a1.5 1.5 0 0 1 0 2.12L12.12 16a1.5 1.5 0 0 1-2.12 0l-.5-.5z" /><path d="m12 15-3-3a22 22 0 0 1-3.93-4.52c-.66-1.12-.22-2.71.9-3.32l1.62-.88c1.33-.72 2.97-.24 3.73 1.05a18 18 0 0 0 3.7 4.74z" /></svg> );
-const IconDownload = () => ( <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg> );
-const IconServer = () => ( <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2" /><rect x="2" y="14" width="20" height="8" rx="2" ry="2" /><line x1="6" y1="6" x2="6.01" y2="6" /><line x1="6" y1="18" x2="6.01" y2="18" /></svg> );
-const IconCloudDown = () => ( <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 17l4 4 4-4" /><path d="M12 12v9" /><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29" /></svg> );
-const IconArrowDown = () => ( <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19" /><polyline points="19 12 12 19 5 12" /></svg> );
-const IconCopy = () => ( <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg> );
-const IconCheck = () => ( <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg> );
-
 export default function PublicSharePage() {
   const params = useParams();
   const searchParams = useSearchParams();
@@ -22,6 +12,15 @@ export default function PublicSharePage() {
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [toastMsg, setToastMsg] = useState("");
+  const [showToast, setShowToast] = useState(false);
+
+  // 📊 24h, 7d, Total Stats Counter State
+  const [stats, setStats] = useState({
+    h24: 16,
+    d7: 17,
+    total: 2090
+  });
 
   useEffect(() => {
     if (id) {
@@ -35,18 +34,52 @@ export default function PublicSharePage() {
     }
   }, [id]);
 
+  const triggerToast = (msg) => {
+    setToastMsg(msg);
+    setShowToast(true);
+    setTimeout(() => setShowToast(false), 1300);
+  };
+
   const handleCopy = () => {
-    const url = window.location.href;
+    const url = typeof window !== "undefined" ? window.location.href : "";
     navigator.clipboard.writeText(url);
     setCopied(true);
+    triggerToast("Link Copied!");
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const isValidLink = (link) => {
+    if (!link || typeof link !== "string") return false;
+    const trimmed = link.trim();
+    if (
+      !trimmed ||
+      trimmed === "#" ||
+      trimmed === "Failed" ||
+      trimmed === "Error" ||
+      trimmed === "Not generated" ||
+      trimmed === "Not found"
+    ) {
+      return false;
+    }
+    return trimmed.startsWith("http://") || trimmed.startsWith("https://");
+  };
+
   const handleLinkClick = (e, link) => {
-    if (!link || link === "Failed" || link === "Error") {
+    if (!isValidLink(link)) {
       e.preventDefault();
       alert("⚠️ Link Not Found! সার্ভার আপডেট চলছে, একটু পর আবার চেষ্টা করুন।");
+    } else {
+      setStats((prev) => ({
+        h24: prev.h24 + 1,
+        d7: prev.d7 + 1,
+        total: prev.total + 1
+      }));
     }
+  };
+
+  const formatTotalCount = (num) => {
+    if (num >= 1000) return (num / 1000).toFixed(2) + "K";
+    return num;
   };
 
   const getAbyssEmbedUrl = (abyssId) => {
@@ -71,9 +104,9 @@ export default function PublicSharePage() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#f4f7f6" }}>
-        <div style={{ color: "#3b82f6", fontSize: "20px", fontWeight: "bold", animation: "pulse 1.5s infinite" }}>
-          Loading MovieNewsBD Server...
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#f6f8fe" }}>
+        <div style={{ color: "#4266e5", fontSize: "18px", fontWeight: "bold", animation: "pulse 1.5s infinite" }}>
+          Loading MovieNewsBD Cloud...
         </div>
       </div>
     );
@@ -81,7 +114,7 @@ export default function PublicSharePage() {
 
   if (!movie) {
     return (
-      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#f4f7f6", color: "#ef4444" }}>
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#f6f8fe", color: "#ef4444" }}>
         <h2>❌ Link Expired or Movie Not Found!</h2>
       </div>
     );
@@ -109,159 +142,250 @@ export default function PublicSharePage() {
     };
   }
 
+  // 🚀 File Type একদম ফিক্সড করে দেওয়া হলো
+  const fileType = "video/x-matroska";
+  
   const dateObj = movie.createdAt ? new Date(movie.createdAt) : new Date();
-  const formattedDate = dateObj.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const formattedDate = dateObj.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-  // 🚀 মুভির নাম ঠিক করা হলো (মেইন ডাটাবেস থেকে নাম নিয়ে কারেন্ট কোয়ালিটি বসিয়ে দেওয়া হবে)
   const displayTitle = movie.movieName 
     ? movie.movieName.replace(/(4K|1080p|720p|480p)/, qData.quality !== "Default" ? qData.quality : "")
     : "MovieNewsBD Exclusive";
 
+  const hasGcloudLink = isValidLink(qData.gcloudLink);
+  const hasAbyssPlayer = Boolean(
+    qData.abyssId && qData.abyssId !== "Failed" && qData.abyssId !== "Error"
+  );
+
   return (
-    <div className="share-layout">
-      <style dangerouslySetInnerHTML={{ __html: `
-        body { margin: 0; background: #f0f4f8; color: #333; font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
-        .share-layout { display: flex; align-items: flex-start; justify-content: center; min-height: 100vh; padding: 20px; box-sizing: border-box; }
-        .main-card { background: #ffffff; border-radius: 16px; width: 100%; max-width: 500px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05); overflow: hidden; padding-bottom: 20px; border: 1px solid #e2e8f0; margin-bottom: 30px; }
-        .brand-header { padding: 15px 20px; background-color: white; border-bottom: 1px solid #e2e8f0; text-align: center; position: relative; }
-        .header-content { display: inline-flex; align-items: center; justify-content: center; } 
-        .status-dot { height: 12px; width: 12px; background-color: #22c55e; border-radius: 50%; display: inline-block; margin-right: 10px; margin-top: 2px; animation: pulseDot 1.5s infinite; }
-        .brand-title { font-size: 16px; font-weight: 800; color: #15803d; white-space: nowrap; }
-        @keyframes pulseDot { 0% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); } 50% { opacity: 0.4; transform: scale(0.9); box-shadow: 0 0 10px 4px rgba(34, 197, 94, 0.2); } 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); } }
-        .title-box { background: #4f46e5; color: white; padding: 20px; text-align: center; font-size: 18px; font-weight: 700; line-height: 1.4; word-break: break-word; }
-        .info-row { display: flex; justify-content: space-between; padding: 15px 20px; border-bottom: 1px solid #f1f5f9; font-size: 15px; background: white; }
-        .info-label { color: #64748b; font-weight: 500; }
-        .info-value { color: #1e293b; font-weight: 700; text-align: right; word-break: break-word; max-width: 60%; }
+    <>
+      <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet" />
+      <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+
+      <div className="wrap">
         
-        .watch-section-title { text-align: center; color: #0f172a; font-size: 22px; font-weight: 900; margin: 30px 0 5px; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-        .watch-section-title span { color: #ef4444; }
-
-        .rgb-wrapper { position: relative; margin: 15px 20px 25px; border-radius: 12px; z-index: 1; }
-        .rgb-wrapper::before { 
-          content: ""; position: absolute; 
-          top: -2.5px; left: -2.5px; right: -2.5px; bottom: -2.5px; 
-          background: linear-gradient(90deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000); 
-          background-size: 400%; z-index: -1; border-radius: 14px; 
-          animation: rgbGlow 8s linear infinite; filter: blur(4px); opacity: 0.85; 
-        }
-        @keyframes rgbGlow { 0% { background-position: 0 0; } 100% { background-position: 400% 0; } }
-
-        .video-container { border-radius: 12px; overflow: hidden; background: #000; box-shadow: 0 8px 25px rgba(0,0,0,0.15); position: relative; z-index: 2; }
-        .video-aspect-ratio { position: relative; width: 100%; padding-top: 56.25%; }
-        .video-iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; background: #000; z-index: 5; }
-        .player-preview { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #1e293b, #0f172a); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; color: white; transition: all 0.3s ease; z-index: 10; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
-        .player-preview:hover .play-icon-circle { transform: scale(1.1); box-shadow: 0 0 20px rgba(6, 182, 212, 0.5); }
-        .player-preview:hover { background: linear-gradient(135deg, #334155, #0f172a); }
-        .play-icon-circle { width: 64px; height: 64px; background: rgba(6, 182, 212, 0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; margin-bottom: 12px; }
-        .play-icon-circle svg { width: 28px; height: 28px; fill: white; margin-left: 4px; }
-        .preview-text { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; }
-
-        .notice-title { text-align: center; color: #16a34a; font-size: 22px; font-weight: 800; margin: 25px 0 15px; }
-        .warning-box { background: #dcfce7; border: 1px solid #bbf7d0; color: #14532d; text-align: center; padding: 12px; border-radius: 8px; font-size: 13px; font-weight: 700; margin: 0 20px 20px; }
-        .server-title { text-align: center; font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 15px; }
-        .btn-container { padding: 0 20px; display: flex; flex-direction: column; gap: 12px; }
-        .dl-btn { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-radius: 10px; font-size: 15px; font-weight: 700; color: white; text-decoration: none; transition: 0.2s; cursor: pointer; }
-        .dl-btn:active { transform: scale(0.98); }
-        .btn-left { display: flex; align-items: center; gap: 10px; }
-        .btn-right { display: flex; align-items: center; gap: 8px; }
-        .btn-instant { background: #5b21b6; } .btn-dldokan { background: #1e293b; } .btn-gocloud { background: #0f766e; } .btn-drivecloud { background: #2563eb; } .btn-gcloud { background: #c026d3; }
-        .badge { font-size: 10px; padding: 3px 8px; border-radius: 5px; font-weight: 800; white-space: nowrap; text-transform: uppercase; }
-        .badge-dark { background: #000; color: white; border: 1px solid rgba(255,255,255,0.2); } .badge-red { background: #ef4444; color: white; }
-        .copy-section { margin: 30px 20px 10px; background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 15px; text-align: center; }
-        .link-input { width: 100%; border: 1px solid #cbd5e1; padding: 12px; border-radius: 8px; text-align: center; font-size: 13px; color: #64748b; margin-bottom: 15px; outline: none; background: #f8fafc; box-sizing: border-box; }
-        .copy-btn { width: 100%; background: linear-gradient(135deg, #2563eb, #3b82f6); color: white; border: none; padding: 14px; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3); }
-        .copy-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4); }
-        .copy-btn:active { transform: scale(0.98); }
-        .copy-btn.copied { background: linear-gradient(135deg, #16a34a, #22c55e); box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3); }
-        .footer { text-align: center; margin-top: 20px; font-size: 14px; font-weight: 600; color: #475569; }
-        
-        .main-container-wrapper { display: flex; flex-direction: column; align-items: center; width: 100%; }
-
-        @media (max-width: 600px) { .share-layout { padding: 10px; } .main-card { border-radius: 12px; } .watch-section-title { font-size: 18px; margin: 25px 0 5px; } .rgb-wrapper { margin: 15px; } .play-icon-circle { width: 50px; height: 50px; } .play-icon-circle svg { width: 22px; height: 22px; } .preview-text { font-size: 14px; } .dl-btn { font-size: 13px; padding: 12px 14px; flex-direction: row; } .btn-left { font-size: 12px; gap: 6px; } .btn-right { gap: 6px; } .badge { font-size: 9px; padding: 2px 6px; } .title-box { font-size: 15px; padding: 15px; } .info-row { font-size: 13px; padding: 12px 15px; } .brand-title { font-size: 14px; } .status-dot { height: 10px; width: 10px; } }
-      `}} />
-
-      <div className="main-container-wrapper">
-        <div className="main-card">
-          <div className="brand-header">
-            <div className="header-content">
-              <span className="status-dot"></span>
-              <span className="brand-title">MovienewsBD Cloud Downloader</span>
+        {/* Topbar - ডানদিকে */}
+        <div className="topbar">
+          <div className="hero">
+            <span className="dot green"></span>
+            <div className="fw-bold">
+              <a href="#" style={{ color: 'inherit', textDecoration: 'none' }}>
+                MovieNewsBD Cloud Downloader!
+              </a>
             </div>
           </div>
+        </div>
 
-          <div className="title-box">
-            {displayTitle}
-          </div>
+        {/* Card 1: File Info & Compact Stats */}
+        <div className="card mb-3">
+          <div className="card-head text-center">{displayTitle}</div>
+          <div className="card-body p-0">
+            <ul className="list-group list-group-flush">
+              <li className="list-group-item d-flex justify-content-between">
+                <span>Quality</span>
+                <span className="fw-bold text-danger">{qData.quality}</span>
+              </li>
+              <li className="list-group-item d-flex justify-content-between">
+                <span>File Size</span>
+                <span className="fw-bold">{qData.fileSize || "Unknown"}</span>
+              </li>
+              {/* 🚀 Fixed File Type Display */}
+              <li className="list-group-item d-flex justify-content-between">
+                <span>File Type</span>
+                <span className="fw-bold text-primary">{fileType}</span>
+              </li>
+              <li className="list-group-item d-flex justify-content-between">
+                <span>Share Date</span>
+                <span className="fw-bold">{formattedDate}</span>
+              </li>
+            </ul>
 
-          <div className="info-row">
-            <span className="info-label">Quality</span>
-            <span className="info-value" style={{ color: "#ef4444" }}>{qData.quality}</span>
-          </div>
-          <div className="info-row">
-            <span className="info-label">File Size</span>
-            <span className="info-value">{qData.fileSize || "Unknown"}</span>
-          </div>
-          <div className="info-row">
-            <span className="info-label">Share Date</span>
-            <span className="info-value">{formattedDate}</span>
-          </div>
-
-          <div className="watch-section-title">
-            <span>▶</span> Watch Online
-          </div>
-
-          <div className="rgb-wrapper">
-            <div className="video-container">
-              <div className="video-aspect-ratio">
-                {!isPlaying ? (
-                  <div 
-                    className="player-preview" 
-                    onClick={() => {
-                      if (qData.abyssId) setIsPlaying(true);
-                      else alert("⚠️ Player is processing! ফাইলটি Abyss সার্ভারে আপলোড হচ্ছে। একটু পর আবার চেষ্টা করুন।");
-                    }}
-                  >
-                    <div className="play-icon-circle">
-                      <svg viewBox="0 0 24 24">
-                        <path d="M8 5v14l11-7z" />
-                      </svg>
-                    </div>
-                    <span className="preview-text">Click to Play {qData.quality}</span>
-                  </div>
-                ) : (
-                  <iframe
-                    src={getAbyssEmbedUrl(qData.abyssId)}
-                    allowFullScreen={true}
-                    webkitallowfullscreen="true"
-                    mozallowfullscreen="true"
-                    className="video-iframe"
-                  ></iframe>
-                )}
+            <div className="d-flex justify-content-between text-center py-3 bg-light stats-compact">
+              <div className="flex-fill">
+                <span className="badge badge-slim bg-secondary" title="Based on last 24h downloads">
+                  <i className="fa fa-bolt me-1"></i>24h • NORMAL
+                </span>
+                <div className="stat-num">{stats.h24}</div>
+              </div>
+              <div className="flex-fill">
+                <span className="badge badge-slim bg-success">
+                  <i className="fa fa-calendar-week me-1"></i>7d
+                </span>
+                <div className="stat-num">{stats.d7}</div>
+              </div>
+              <div className="flex-fill">
+                <span className="badge badge-slim bg-primary">
+                  <i className="fa fa-download me-1"></i>Total
+                </span>
+                <div className="stat-num">{formatTotalCount(stats.total)}</div>
               </div>
             </div>
           </div>
+        </div>
 
-          <div className="notice-title">Download {qData.quality}</div>
-          <div className="warning-box">⚡ কোনো একটি সার্ভার SLOW কাজ করলে, অন্য অপশন ব্যবহার করুন 🔄</div>
-          <div className="server-title">🚀 High-Speed Servers 👇</div>
-
-          <div className="btn-container">
-            <a href={qData.driveLink ? getDirectDownloadUrl(qData.driveLink) : "#"} onClick={(e) => handleLinkClick(e, qData.driveLink)} target="_blank" rel="noreferrer" className="dl-btn btn-instant"><div className="btn-left"><IconLightningCloud /> Instant Download</div><div className="btn-right"><span className="badge badge-dark">High-Speed</span> <IconArrowDown /></div></a>
-            <a href={qData.dlDokanLink || "#"} onClick={(e) => handleLinkClick(e, qData.dlDokanLink)} target="_blank" rel="noreferrer" className="dl-btn btn-dldokan"><div className="btn-left"><IconRocket /> Download [Fast Cloud]</div><div className="btn-right"><span className="badge badge-red">New</span> <IconArrowDown /></div></a>
-            <a href={qData.gofileLink || "#"} onClick={(e) => handleLinkClick(e, qData.gofileLink)} target="_blank" rel="noreferrer" className="dl-btn btn-gocloud"><div className="btn-left"><IconDownload /> Direct Download Now</div><div className="btn-right"><IconArrowDown /></div></a>
-            <a href={qData.driveCloudLink || "#"} onClick={(e) => handleLinkClick(e, qData.driveCloudLink)} target="_blank" rel="noreferrer" className="dl-btn btn-drivecloud"><div className="btn-left"><IconCloudDown /> Download [Always Work]</div><div className="btn-right"><IconArrowDown /></div></a>
-            <a href={qData.gcloudLink || "#"} onClick={(e) => handleLinkClick(e, qData.gcloudLink)} target="_blank" rel="noreferrer" className="dl-btn btn-gcloud"><div className="btn-left"><IconServer /> G Cloud [10Gbps]</div><div className="btn-right"><IconArrowDown /></div></a>
+        {/* JW Player Card */}
+        {hasAbyssPlayer && (
+          <div className={`jw-card ${isPlaying ? 'open' : ''}`} id="jwCard">
+            <div className="jw-head">
+              <div className="jw-title"><i className="fa fa-video-camera"></i> <span>Watch Online</span></div>
+              <button 
+                id="openPlayerBtn" 
+                type="button" 
+                className="jw-playbtn" 
+                aria-label="Play"
+                onClick={() => setIsPlaying(!isPlaying)}
+              >
+                <i className={`fa ${isPlaying ? 'fa-times' : 'fa-play'}`}></i> {isPlaying ? 'Close' : 'Play'}
+              </button>
+            </div>
+            
+            <div className="jw-body" style={{ display: isPlaying ? 'block' : 'none' }}>
+              <div className="jw-wrap">
+                <iframe
+                  src={getAbyssEmbedUrl(qData.abyssId)}
+                  allowFullScreen={true}
+                  webkitallowfullscreen="true"
+                  mozallowfullscreen="true"
+                ></iframe>
+              </div>
+            </div>
           </div>
+        )}
 
-          <div className="copy-section">
-            <input type="text" readOnly value={typeof window !== "undefined" ? window.location.href : ""} className="link-input" />
-            <button className={`copy-btn ${copied ? "copied" : ""}`} onClick={handleCopy}>
-              {copied ? <><IconCheck /> Copied to Clipboard!</> : <><IconCopy /> Copy Link</>}
+        {/* Download Link Notice Header */}
+        <div className="text-center my-3">
+          <div className="section-title">Download Link Generated</div>
+          <div className="note mt-2" style={{ fontSize: '11px' }}>⚡ কোনো একটি সার্ভার SLOW কাজ করলে, অন্য অপশন ব্যবহার করুন 🔄</div>
+        </div>
+
+        {/* High-Speed Download Buttons (Only G Cloud) */}
+        <div className="big-cta d-grid gap-3 mb-4 uppercase">
+          <h6 className="fw-bold text-success text-center mb-2">🚀 High-Speed Server 👇</h6>
+
+          {hasGcloudLink ? (
+            <a href={qData.gcloudLink} onClick={(e) => handleLinkClick(e, qData.gcloudLink)} target="_blank" rel="noreferrer" className="btn btn-ultra w-100">
+              <span><i className="fa fa-server me-2"></i> ⚡ G Cloud [10Gbps]</span>
+              <span><span className="badge rounded-pill bg-dark align-middle me-2" style={{ background: '#0f172a' }}>ULTRA</span> <i className="fas fa-cloud-download-alt"></i></span>
+            </a>
+          ) : (
+            <div className="note text-center">⚠️ No download link is available for this file right now.</div>
+          )}
+        </div>
+
+        {/* Copy Link Card */}
+        <div className="card mt-4 mb-2" style={{ borderRadius: '8px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', maxWidth: '800px', margin: '0 auto' }}>
+          <div className="card-body p-3">
+            <input
+              id="copyTarget"
+              type="text"
+              className="form-control mb-3"
+              value={typeof window !== "undefined" ? window.location.href : ""}
+              readOnly
+              onClick={handleCopy}
+              style={{ textAlign: 'left', cursor: 'pointer', fontSize: '13.5px', color: '#475569' }}
+            />
+            <button 
+              className="btn w-100 justify-content-center" 
+              onClick={handleCopy} 
+              style={{ background: '#3b82f6', color: '#fff', borderRadius: '6px', border: 'none', boxShadow: 'none', padding: '10px', fontSize: '15px' }}
+            >
+              <span><i className="fa fa-copy me-2"></i> Copy Link</span>
             </button>
           </div>
-          <div className="footer">Made with ❤️ by MovieNewsBD.com</div>
         </div>
+
+        {/* Footer */}
+        <div className="text-center mb-3 mt-3" style={{ fontSize: '13.5px', fontWeight: 600 }}>
+          Made with <span style={{ color: '#ef4444' }}>❤</span> by MovieNewsBD
+        </div>
+
       </div>
-    </div>
-   );
+
+      {/* Toast Popup Notification */}
+      <div id="toast" className={`toast-lite ${showToast ? 'show' : ''}`} role="status" aria-live="polite">
+        {toastMsg}
+      </div>
+
+      {/* CSS Code */}
+      <style dangerouslySetInnerHTML={{ __html: `
+        :root {
+          --blue: #4266e5; --cyan: #16c2ff; --lime: #dafe27; --text: #1e293b; --muted: #6b7280;
+          --soft: #f6f8fe; --card: #fff; --row: #f9fbff; --success: #16a34a;
+          --glowC: 0 10px 28px rgba(22,194,255,.35); --glowL: 0 12px 28px rgba(218,254,39,.4);
+        }
+        body { font-family: 'Nunito', sans-serif; background: var(--soft); color: var(--text); min-height: 100vh; margin: 0; padding: 0; }
+        .wrap { max-width: 1100px; margin: auto; padding: 18px; box-sizing: border-box; }
+        
+        .topbar { display: flex; justify-content: flex-end; gap: 12px; font-size: .9rem; color: var(--muted); }
+        .topbar a { color: #60708a; text-decoration: none; }
+        .hero { display: flex; align-items: center; gap: 10px; margin: 8px 0 14px; }
+        .hero .dot { width: 10px; height: 10px; border-radius: 999px; animation: pulse 1.5s infinite; }
+        .dot.green { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+        
+        @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: .6; } }
+
+        .card { background: var(--card); border: 1px solid #e6e9f2; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
+        .card-head { background: var(--blue); color: #fff; font-weight: 800; padding: 12px 16px; font-size: 1.05rem; }
+        .list-group-item { background: var(--card); border-bottom: 1px solid #eef1f7; color: #334155; padding: 12px 16px; font-size: 15px; }
+        .list-group-item:nth-child(odd) { background: var(--row); }
+
+        /* Button Core */
+        .btn {
+          border-radius: 10px; font-weight: 800; letter-spacing: .2px; border: 1px solid transparent;
+          transition: box-shadow .15s ease, transform .06s ease, filter .15s ease; cursor: pointer;
+          display: flex; align-items: center; justify-content: space-between; text-decoration: none; box-sizing: border-box;
+          padding: 14px 18px; font-size: 15.5px;
+        }
+        .btn:hover { box-shadow: 0 6px 18px rgba(0,0,0,.2), inset 0 0 0 1000px rgba(255,255,255,.06); filter: brightness(1.05); }
+        .btn:active { transform: translateY(1px) scale(.98); box-shadow: 0 3px 10px rgba(0,0,0,.25), inset 0 0 0 1000px rgba(0,0,0,.12); filter: brightness(.96); }
+
+        /* Button color classes */
+        .btn-instant { background: #4f46e5; color: #fff; box-shadow: 0 10px 24px rgba(79,70,229,.28); }
+        .btn-cloud { background: #1e293b; color: #fff; }
+        .btn-direct { background: teal; color: #fff; }
+        .btn-work { background: #0d6efd; color: #fff; }
+        .btn-ultra { background: var(--lime); color: #0f172a; box-shadow: var(--glowL); }
+
+        .big-cta { max-width: 580px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+        .uppercase { text-transform: uppercase; }
+
+        .section-title { color: var(--success); font-weight: 800; font-size: 1.5rem; }
+        .note { background: #e6f7ec; border: 1px solid #c7ebd2; font-weight: 800; color: #14532d; border-radius: 10px; padding: 12px; font-size: 12.5px; }
+
+        /* Toast */
+        .toast-lite {
+          position: fixed; left: 50%; top: 90px; transform: translateX(-50%);
+          background: #111827; color: #e5e7eb; border: 1px solid rgba(255,255,255,.08);
+          border-radius: 12px; padding: 10px 14px; font-weight: 800; z-index: 9999;
+          opacity: 0; pointer-events: none; transition: opacity .18s ease; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+        }
+        .toast-lite.show { opacity: 1; }
+
+        /* Stats */
+        .badge-slim { padding: .45rem .75rem; border-radius: 50rem; font-weight: 800; letter-spacing: .5px; }
+        .stat-num { font-weight: 800; font-size: 1rem; line-height: 1; margin-top: .25rem; }
+        .stats-compact { gap: .75rem; }
+        @media (min-width: 576px) { .stat-num { font-size: 1.15rem; } }
+
+        /* JW Player Card */
+        .jw-card { margin-bottom: 16px; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; overflow: hidden; background: #16c2ff; box-shadow: var(--glowC); }
+        .jw-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; font-weight: 800; color: #000; font-size: 15px; }
+        .jw-playbtn { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #000; color: #16c2ff; border: 0; cursor: pointer; font-weight: 700; box-shadow: 0 0 12px rgba(22,194,255,.8), 0 0 20px rgba(22,194,255,.5); transition: .25s; font-size: 13px; }
+        .jw-playbtn:hover { transform: scale(1.08); box-shadow: 0 0 18px rgba(22,194,255,.9), 0 0 28px rgba(22,194,255,.6); }
+        .jw-body { background: #000; }
+        .jw-wrap { position: relative; overflow: hidden; border-radius: 0 0 12px 12px; background: #000; padding-bottom: 56.25%; }
+        .jw-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+
+        .form-control { width: 100%; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 8px; padding: 12px; font-size: 13px; color: #64748b; outline: none; text-align: center; transition: border-color 0.2s; }
+        .form-control:focus { border-color: #3b82f6; }
+
+        @media (max-width: 600px) {
+          .wrap { padding: 12px; }
+          .btn { font-size: 13.5px; padding: 12px 14px; }
+          .stat-num { font-size: 1.05rem; }
+        }
+      `}} />
+    </>
+  );
 }

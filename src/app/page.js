@@ -3,31 +3,31 @@ import { signIn, signOut, useSession } from "next-auth/react";
 import { useState, useEffect } from "react";
 
 // 🚀 Premium SVG Icons Library
-const IconRocket = () => (<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2l.5-.5a1.5 1.5 0 0 1 0-2.12l5.66-5.66a1.5 1.5 0 0 1 2.12 0l2.12 2.12a1.5 1.5 0 0 1 0 2.12L12.12 16a1.5 1.5 0 0 1-2.12 0l-.5-.5z"/><path d="m12 15-3-3a22 22 0 0 1-3.93-4.52c-.66-1.12-.22-2.71.9-3.32l1.62-.88c1.33-.72 2.97-.24 3.73 1.05a18 18 0 0 0 3.7 4.74z"/></svg>);
-const IconGear = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>);
-const IconFolder = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>);
-const IconFilm = () => (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg>);
-const IconTrash = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>);
-const IconLightning = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>);
-const IconCheckCircle = () => (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>);
-const IconXCircle = () => (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>);
+const IconRocket = () => (<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2l.5-.5a1.5 1.5 0 0 1 0-2.12l5.66-5.66a1.5 1.5 0 0 1 2.12 0l2.12 2.12a1.5 1.5 0 0 1 0 2.12L12.12 16a1.5 1.5 0 0 1-2.12 0l-.5-.5z" /><path d="m12 15-3-3a22 22 0 0 1-3.93-4.52c-.66-1.12-.22-2.71.9-3.32l1.62-.88c1.33-.72 2.97-.24 3.73 1.05a18 18 0 0 0 3.7 4.74z" /></svg>);
+const IconGear = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>);
+const IconFolder = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>);
+const IconFilm = () => (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18" /><line x1="7" y1="2" x2="7" y2="22" /><line x1="17" y1="2" x2="17" y2="22" /><line x1="2" y1="12" x2="22" y2="12" /><line x1="2" y1="7" x2="7" y2="7" /><line x1="2" y1="17" x2="7" y2="17" /><line x1="17" y1="17" x2="22" y2="17" /><line x1="17" y1="7" x2="22" y2="7" /></svg>);
+const IconTrash = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><line x1="10" y1="11" x2="10" y2="17" /><line x1="14" y1="11" x2="14" y2="17" /></svg>);
+const IconLightning = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>);
+const IconCheckCircle = () => (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>);
+const IconXCircle = () => (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><line x1="15" y1="9" x2="9" y2="15" /><line x1="9" y1="9" x2="15" y2="15" /></svg>);
 
 export default function DashboardPage() {
   const { data: session, status } = useSession();
   const [videoUrl, setVideoUrl] = useState("");
   const [folderId, setFolderId] = useState("");
-  const [customName, setCustomName] = useState(""); 
-  
+  const [customName, setCustomName] = useState("");
+
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
-  const [generatedData, setGeneratedData] = useState(null); 
-  
+  const [generatedData, setGeneratedData] = useState(null);
+
   // 🚀 রিয়েল-টাইম ডাটা রাখার স্টেট
   const [progressStageText, setProgressStageText] = useState("Initializing Engine...");
   const [progressPercent, setProgressPercent] = useState(0);
-  
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("add"); 
+  const [activeTab, setActiveTab] = useState("add");
   const [historyData, setHistoryData] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(false);
 
@@ -75,7 +75,7 @@ export default function DashboardPage() {
   useEffect(() => {
     let interval;
     if (activeTab === "history") {
-      fetchHistory(); 
+      fetchHistory();
       // 🚀 প্রতি ৫ সেকেন্ড পর পর হিস্ট্রি চেক করবে, যাতে রিয়েল-টাইম পার্সেন্টেজ আপডেট হয়
       interval = setInterval(() => { fetchHistory(true); }, 5000);
     }
@@ -112,8 +112,8 @@ export default function DashboardPage() {
           <div style={{ display: "inline-block", padding: "20px", borderRadius: "50%", background: "linear-gradient(135deg, #34d399 0%, #10b981 100%)", marginBottom: "25px", boxShadow: "0 10px 15px -3px rgba(16, 185, 129, 0.3)", color: "white" }}>
             <IconGear />
           </div>
-          <h2 style={{ color: "#064e3b", marginBottom: "10px", fontSize: "30px", fontWeight: "900" }}>MovieNewsBD.Com</h2>
-          <p style={{ color: "#059669", marginBottom: "40px", fontSize: "16px", fontWeight: "600" }}>DriveLink & Metadata Engine</p>
+          <h2 style={{ color: "#064e3b", marginBottom: "10px", fontSize: "30px", fontWeight: "900" }}>MovieNewsBD</h2>
+          <p style={{ color: "#059669", marginBottom: "40px", fontSize: "16px", fontWeight: "600" }}>DriveLink Upload & Link Engine</p>
           <button onClick={() => signIn("google")} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", padding: "16px 24px", background: "linear-gradient(to right, #10b981, #059669)", color: "white", border: "none", borderRadius: "14px", cursor: "pointer", fontWeight: "bold", width: "100%", fontSize: "18px", transition: "all 0.3s ease", boxShadow: "0 10px 20px -5px rgba(16, 185, 129, 0.4)" }} onMouseOver={(e) => e.currentTarget.style.transform = 'translateY(-2px)'} onMouseOut={(e) => e.currentTarget.style.transform = 'translateY(0)'}>
             <svg style={{ width: "24px", height: "24px", backgroundColor: "white", borderRadius: "50%", padding: "3px", color: "#059669" }} viewBox="0 0 24 24">
               <path fill="currentColor" d="M21.35,11.1H12.18V13.83H18.69C18.36,17.64 15.19,19.27 12.19,19.27C8.36,19.27 5,16.25 5,12C5,7.9 8.2,4.73 12.2,4.73C15.29,4.73 17.1,6.7 17.1,6.7L19,4.72C19,4.72 16.56,2 12.1,2C6.42,2 2.03,6.8 2.03,12C2.03,17.05 6.16,22 12.25,22C17.6,22 21.5,18.33 21.5,12.91C21.5,11.76 21.35,11.1 21.35,11.1V11.1Z" />
@@ -177,29 +177,29 @@ export default function DashboardPage() {
           cache: "no-store",
           headers: { "Cache-Control": "no-cache", "Pragma": "no-cache", "Expires": "0" }
         });
-        
+
         const data = await res.json();
 
         if (data.status === "completed") {
           setProgressPercent(100);
           setProgressStageText("100% Completed Successfully!");
           setLoading(false);
-          setMessage("[Success] Video processed & transcoded successfully!");
+          setMessage("[Success] File uploaded & links generated successfully!");
           setGeneratedData(data);
-          
+
           clearInterval(pollInterval);
           localStorage.removeItem("activeProcessingJob");
         } else if (data.status === "failed") {
           setLoading(false);
           setMessage("[Error] Server failed to process the video. Check logs.");
-          
+
           clearInterval(pollInterval);
           localStorage.removeItem("activeProcessingJob");
         } else {
           // 🚀 ডাটাবেস থেকে রিয়েল-টাইম পার্সেন্টেজ এবং টেক্সট বসাচ্ছে
           const currentPct = data.progress || initialProgress;
           const currentStage = data.currentStage || initialStageText;
-          
+
           setProgressPercent(currentPct);
           setProgressStageText(currentStage);
 
@@ -211,7 +211,7 @@ export default function DashboardPage() {
       } catch (err) {
         console.error("Error polling status:", err);
       }
-    }, 3000); 
+    }, 3000);
   };
 
   const handleProcessVideo = async (e) => {
@@ -224,11 +224,11 @@ export default function DashboardPage() {
       const response = await fetch("/api/process", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ videoUrl, folderId, email: session.user.email, customName }), 
+        body: JSON.stringify({ videoUrl, folderId, email: session.user.email, customName }),
       });
 
       const data = await response.json();
-      
+
       if (response.ok && data.jobId) {
         // নতুন কাজ শুরু হলে লোকাল স্টোরেজে সেভ করে ট্র্যাকিং শুরু
         localStorage.setItem("activeProcessingJob", JSON.stringify({ jobId: data.jobId, percent: 5, stageText: "Initializing Engine..." }));
@@ -243,6 +243,37 @@ export default function DashboardPage() {
     }
   };
 
+  const isValidLink = (link) => {
+    if (!link || typeof link !== "string") return false;
+    const trimmed = link.trim();
+    if (!trimmed || trimmed === "#" || trimmed === "Failed" || trimmed === "Error" || trimmed === "Not generated" || trimmed === "Not found") {
+      return false;
+    }
+    return trimmed.startsWith("http://") || trimmed.startsWith("https://");
+  };
+
+  const renderApiLinks = (source) => {
+    const entries = [
+      { label: "Drive:", url: source.driveLink, color: "#2563eb" },
+      { label: "Gofile:", url: source.gofileLink },
+      { label: "DL Dokan:", url: source.dlDokanLink },
+      { label: "Drive Cloud:", url: source.driveCloudLink },
+      { label: "Gcloud:", url: source.gcloudLink },
+    ].filter((entry) => isValidLink(entry.url));
+
+    if (entries.length === 0) {
+      return <div style={{ fontSize: "13px", color: "#64748b", textAlign: "center" }}>No generated API links available.</div>;
+    }
+
+    return entries.map((entry) => (
+      <div key={entry.label} className="link-card" style={{ padding: "10px", margin: "5px 0" }}>
+        <div className="link-label">{entry.label}</div>
+        <div className="link-text" style={entry.color ? { color: entry.color } : undefined}>{entry.url}</div>
+        <button className="copy-btn" onClick={(e) => { e.preventDefault(); copyToClipboard(entry.url); }}>COPY</button>
+      </div>
+    ));
+  };
+
   const copyToClipboard = (text) => {
     if (!text || text === "Not generated") return alert("No valid link to copy!");
     navigator.clipboard.writeText(text);
@@ -251,7 +282,8 @@ export default function DashboardPage() {
 
   return (
     <div className="dashboard-layout">
-      <style dangerouslySetInnerHTML={{__html: `
+      <style dangerouslySetInnerHTML={{
+        __html: `
         :root { color-scheme: light; }
         body { margin: 0; background-color: #f0fdf4; color: #333; font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
         .dashboard-layout { display: flex; min-height: 100vh; background-color: #f0fdf4; }
@@ -342,7 +374,7 @@ export default function DashboardPage() {
       `}} />
 
       <div className="mobile-header">
-        <h2 style={{ fontSize: "22px", margin: 0, fontWeight: "900" }}>MovieNewsBD.Com</h2>
+        <h2 style={{ fontSize: "22px", margin: 0, fontWeight: "900" }}>MovieNewsBD</h2>
         <button className="menu-toggle-btn" onClick={() => setSidebarOpen(true)}>☰</button>
       </div>
       <div className="sidebar-backdrop" onClick={() => setSidebarOpen(false)}></div>
@@ -350,13 +382,13 @@ export default function DashboardPage() {
       <div className="sidebar">
         <div style={{ marginBottom: "40px", borderBottom: "1px solid rgba(255,255,255,0.1)", paddingBottom: "20px", textAlign: "center" }}>
           <div style={{ display: "inline-flex", padding: "12px", background: "rgba(255,255,255,0.1)", borderRadius: "12px", marginBottom: "10px", color: "white" }}>
-             <IconRocket />
+            <IconRocket />
           </div>
           <h2 style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", fontSize: "20px", margin: 0, fontWeight: "900", letterSpacing: "1px" }}>
             <IconGear /> ENGINE PANEL
           </h2>
         </div>
-        
+
         <div style={{ flex: 1 }}>
           <div className={`nav-item ${activeTab === 'add' ? 'active' : ''}`} onClick={() => { setActiveTab('add'); setSidebarOpen(false); }}>
             <IconGear /> Process Movie
@@ -374,23 +406,23 @@ export default function DashboardPage() {
               <span style={{ color: "#a7f3d0", fontSize: "11px" }}>{session.user.email}</span>
             </div>
           </div>
-          <button onClick={() => signOut()} style={{ width: "100%", padding: "14px", backgroundColor: "#b91c1c", color: "white", border: "none", borderRadius: "10px", cursor: "pointer", fontWeight: "800", transition: "0.2s" }} onMouseOver={(e) => e.currentTarget.style.backgroundColor='#991b1b'} onMouseOut={(e) => e.currentTarget.style.backgroundColor='#b91c1c'}>
+          <button onClick={() => signOut()} style={{ width: "100%", padding: "14px", backgroundColor: "#b91c1c", color: "white", border: "none", borderRadius: "10px", cursor: "pointer", fontWeight: "800", transition: "0.2s" }} onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#991b1b'} onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#b91c1c'}>
             Log Out
           </button>
         </div>
       </div>
 
       <div className="main-content">
-        
+
         <div className="top-brand-header">
-           <h1 className="top-brand-title">MovieNewsBD.Com DriveLink</h1>
-           <p style={{ color: "#475569", marginTop: "10px", fontSize: "16px", fontWeight: "500" }}>Automated metadata cleaning & link generation engine.</p>
+          <h1 className="top-brand-title">MovieNewsBD DriveLink</h1>
+          <p style={{ color: "#475569", marginTop: "10px", fontSize: "16px", fontWeight: "500" }}>Automated file upload & high-speed link generation engine.</p>
         </div>
 
         {activeTab === "add" && (
           <>
             <form className="form-card" onSubmit={handleProcessVideo}>
-              
+
               <div style={{ marginBottom: "25px" }}>
                 <label style={{ display: "block", marginBottom: "10px", fontWeight: "800", fontSize: "15px", color: "#1e293b" }}>Video URL or Drive Link</label>
                 <input type="text" required value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://domain.com/movie.mp4" className="custom-input" />
@@ -405,16 +437,15 @@ export default function DashboardPage() {
 
               <div style={{ marginBottom: "40px" }}>
                 <label style={{ display: "block", marginBottom: "10px", fontWeight: "800", fontSize: "15px", color: "#1e293b" }}>Target Google Drive Folder ID</label>
-                <input 
-                  type="text" 
-                  required 
-                  value={folderId} 
+                <input
+                  type="text"
+                  value={folderId}
                   onChange={(e) => {
                     setFolderId(e.target.value);
                     localStorage.setItem("savedTargetFolderId", e.target.value);
-                  }} 
-                  placeholder="e.g., 1f5sulDL6oeKl..." 
-                  className="custom-input" 
+                  }}
+                  placeholder="e.g., 1f5sulDL6oeKl..."
+                  className="custom-input"
                 />
                 <div className="divider"><span className="divider-text">OR SELECT FOLDER</span></div>
                 <button type="button" className="drive-btn" onClick={() => openDrivePicker("folder")}><IconFolder /> Select Output Folder</button>
@@ -427,7 +458,7 @@ export default function DashboardPage() {
               {loading && (
                 <div className="progress-box">
                   <div className="progress-text">
-                    <span style={{display: 'flex', alignItems: 'center', gap: '6px'}}><IconLightning /> {progressStageText}</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><IconLightning /> {progressStageText}</span>
                     <span>{progressPercent}%</span>
                   </div>
                   <div className="progress-container"><div className="progress-bar" style={{ width: `${progressPercent}%` }}></div></div>
@@ -445,42 +476,38 @@ export default function DashboardPage() {
             {generatedData && !loading && (
               <div style={{ marginTop: "40px" }}>
                 <h3 style={{ borderBottom: "3px solid #d1fae5", paddingBottom: "15px", marginBottom: "30px", color: "#064e3b", fontSize: "22px", fontWeight: "900", display: "flex", alignItems: "center", gap: "10px" }}><IconLightning /> Final Generated Links</h3>
-                
-                {generatedData.qualities && generatedData.qualities.length > 0 ? (
-                    generatedData.qualities.map((q, idx) => (
-                      <div key={idx} className="quality-section">
-                        <span className="quality-badge">{q.quality} ({q.fileSize})</span>
-                        
-                        <div className="link-card" style={{ padding: "12px", borderLeft: "4px solid #ec4899", background: "#fdf2f8", marginTop: "10px", marginBottom: "0" }}>
-                          <div className="link-label" style={{ color: "#be185d" }}>Public Page:</div>
-                          <div className="link-text" style={{ color: "#ec4899", fontWeight: "bold", background: "white" }}>
-                            {typeof window !== "undefined" ? window.location.origin : ""}/share/{generatedData.jobId}?q={q.quality}
-                          </div>
-                          <button className="copy-btn" style={{ background: "#ec4899" }} onClick={(e) => { e.preventDefault(); copyToClipboard(`${window.location.origin}/share/${generatedData.jobId}?q=${q.quality}`); }}>COPY</button>
-                        </div>
 
-                        <details className="api-links-details">
-                          <summary className="toggle-summary"></summary>
-                          <div className="hidden-links-container">
-                            <div className="link-card" style={{ padding: "10px", margin: "5px 0" }}><div className="link-label">Drive:</div><div className="link-text" style={{ color: "#2563eb" }}>{q.driveLink || "Not found"}</div><button className="copy-btn" onClick={(e) => { e.preventDefault(); copyToClipboard(q.driveLink); }}>COPY</button></div>
-                            <div className="link-card" style={{ padding: "10px", margin: "5px 0" }}><div className="link-label">Gofile:</div><div className="link-text">{q.gofileLink}</div><button className="copy-btn" onClick={(e) => { e.preventDefault(); copyToClipboard(q.gofileLink); }}>COPY</button></div>
-                            <div className="link-card" style={{ padding: "10px", margin: "5px 0" }}><div className="link-label">DL Dokan:</div><div className="link-text">{q.dlDokanLink}</div><button className="copy-btn" onClick={(e) => { e.preventDefault(); copyToClipboard(q.dlDokanLink); }}>COPY</button></div>
-                            <div className="link-card" style={{ padding: "10px", margin: "5px 0" }}><div className="link-label">Drive Cloud:</div><div className="link-text">{q.driveCloudLink}</div><button className="copy-btn" onClick={(e) => { e.preventDefault(); copyToClipboard(q.driveCloudLink); }}>COPY</button></div>
-                            <div className="link-card" style={{ padding: "10px", margin: "5px 0" }}><div className="link-label">Gcloud:</div><div className="link-text">{q.gcloudLink}</div><button className="copy-btn" onClick={(e) => { e.preventDefault(); copyToClipboard(q.gcloudLink); }}>COPY</button></div>
-                          </div>
-                        </details>
-                      </div>
-                    ))
-                ) : (
-                    <div className="quality-section">
-                      <div className="link-card" style={{ padding: "12px", borderLeft: "4px solid #ec4899", background: "#fdf2f8" }}>
+                {generatedData.qualities && generatedData.qualities.length > 0 ? (
+                  generatedData.qualities.map((q, idx) => (
+                    <div key={idx} className="quality-section">
+                      <span className="quality-badge">{q.quality} ({q.fileSize})</span>
+
+                      <div className="link-card" style={{ padding: "12px", borderLeft: "4px solid #ec4899", background: "#fdf2f8", marginTop: "10px", marginBottom: "0" }}>
                         <div className="link-label" style={{ color: "#be185d" }}>Public Page:</div>
                         <div className="link-text" style={{ color: "#ec4899", fontWeight: "bold", background: "white" }}>
-                          {typeof window !== "undefined" ? window.location.origin : ""}/share/{generatedData.jobId}
+                          {typeof window !== "undefined" ? window.location.origin : ""}/share/{generatedData.jobId}?q={q.quality}
                         </div>
-                        <button className="copy-btn" style={{ background: "#ec4899" }} onClick={() => copyToClipboard(`${window.location.origin}/share/${generatedData.jobId}`)}>COPY</button>
+                        <button className="copy-btn" style={{ background: "#ec4899" }} onClick={(e) => { e.preventDefault(); copyToClipboard(`${window.location.origin}/share/${generatedData.jobId}?q=${q.quality}`); }}>COPY</button>
                       </div>
+
+                      <details className="api-links-details">
+                        <summary className="toggle-summary"></summary>
+                        <div className="hidden-links-container">
+                          {renderApiLinks(q)}
+                        </div>
+                      </details>
                     </div>
+                  ))
+                ) : (
+                  <div className="quality-section">
+                    <div className="link-card" style={{ padding: "12px", borderLeft: "4px solid #ec4899", background: "#fdf2f8" }}>
+                      <div className="link-label" style={{ color: "#be185d" }}>Public Page:</div>
+                      <div className="link-text" style={{ color: "#ec4899", fontWeight: "bold", background: "white" }}>
+                        {typeof window !== "undefined" ? window.location.origin : ""}/share/{generatedData.jobId}
+                      </div>
+                      <button className="copy-btn" style={{ background: "#ec4899" }} onClick={() => copyToClipboard(`${window.location.origin}/share/${generatedData.jobId}`)}>COPY</button>
+                    </div>
+                  </div>
                 )}
               </div>
             )}
@@ -494,7 +521,7 @@ export default function DashboardPage() {
               <p style={{ color: "#475569", marginBottom: "30px", fontSize: "16px", fontWeight: "500" }}>Manage your previously generated links.</p>
 
               {historyLoading ? (
-                <div style={{ textAlign: "center", padding: "50px", color: "#059669", fontWeight: "800", fontSize: "18px" }}><span style={{animation: "pulse 1s infinite inline-block"}}>Loading records...</span></div>
+                <div style={{ textAlign: "center", padding: "50px", color: "#059669", fontWeight: "800", fontSize: "18px" }}><span style={{ animation: "pulse 1s infinite inline-block" }}>Loading records...</span></div>
               ) : historyData.length === 0 ? (
                 <div style={{ textAlign: "center", padding: "60px", background: "#f8fafc", borderRadius: "16px", border: "2px dashed #cbd5e1", color: "#64748b" }}>
                   <h3 style={{ fontSize: "20px", fontWeight: "900", marginBottom: "10px" }}>No History Found!</h3>
@@ -512,12 +539,12 @@ export default function DashboardPage() {
                         </strong>
                         <button className="delete-btn" onClick={(e) => { e.preventDefault(); handleDeleteHistory(item._id); }}><IconTrash /> Delete Record</button>
                       </div>
-                      
+
                       {/* 🚀 History Tab এও রিয়েল-টাইম ডাটা শো করানো হলো */}
                       {item.status === "processing" && (
                         <div className="progress-box" style={{ marginTop: "0", marginBottom: "20px" }}>
                           <div className="progress-text">
-                            <span style={{display: 'flex', alignItems: 'center', gap: '6px'}}><IconLightning /> {item.currentStage || "Processing in background..."}</span>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><IconLightning /> {item.currentStage || "Processing in background..."}</span>
                             <span>{item.progress || 0}%</span>
                           </div>
                           <div className="progress-container"><div className="progress-bar" style={{ width: `${item.progress || 0}%` }}></div></div>
@@ -537,7 +564,7 @@ export default function DashboardPage() {
                             item.qualities.map((q, idx) => (
                               <div key={idx} className="quality-section">
                                 <span className="quality-badge">{q.quality} ({q.fileSize})</span>
-                                
+
                                 <div className="link-card" style={{ padding: "12px", borderLeft: "4px solid #ec4899", background: "#fdf2f8", marginTop: "10px", marginBottom: "0" }}>
                                   <div className="link-label" style={{ color: "#be185d" }}>Public Page:</div>
                                   <div className="link-text" style={{ color: "#ec4899", fontWeight: "bold", background: "white" }}>
@@ -549,19 +576,15 @@ export default function DashboardPage() {
                                 <details className="api-links-details">
                                   <summary className="toggle-summary"></summary>
                                   <div className="hidden-links-container">
-                                    <div className="link-card" style={{ padding: "10px", margin: "5px 0" }}><div className="link-label">Drive:</div><div className="link-text" style={{ color: "#2563eb" }}>{q.driveLink || "Not found"}</div><button className="copy-btn" onClick={(e) => { e.preventDefault(); copyToClipboard(q.driveLink); }}>COPY</button></div>
-                                    <div className="link-card" style={{ padding: "10px", margin: "5px 0" }}><div className="link-label">Gofile:</div><div className="link-text">{q.gofileLink}</div><button className="copy-btn" onClick={(e) => { e.preventDefault(); copyToClipboard(q.gofileLink); }}>COPY</button></div>
-                                    <div className="link-card" style={{ padding: "10px", margin: "5px 0" }}><div className="link-label">DL Dokan:</div><div className="link-text">{q.dlDokanLink}</div><button className="copy-btn" onClick={(e) => { e.preventDefault(); copyToClipboard(q.dlDokanLink); }}>COPY</button></div>
-                                    <div className="link-card" style={{ padding: "10px", margin: "5px 0" }}><div className="link-label">Drive Cloud:</div><div className="link-text">{q.driveCloudLink}</div><button className="copy-btn" onClick={(e) => { e.preventDefault(); copyToClipboard(q.driveCloudLink); }}>COPY</button></div>
-                                    <div className="link-card" style={{ padding: "10px", margin: "5px 0" }}><div className="link-label">Gcloud:</div><div className="link-text">{q.gcloudLink}</div><button className="copy-btn" onClick={(e) => { e.preventDefault(); copyToClipboard(q.gcloudLink); }}>COPY</button></div>
+                                    {renderApiLinks(q)}
                                   </div>
                                 </details>
                               </div>
                             ))
                           ) : (
                             <div className="quality-section">
-                              <span className="quality-badge" style={{background: '#64748b'}}>Legacy Data</span>
-                              
+                              <span className="quality-badge" style={{ background: '#64748b' }}>Legacy Data</span>
+
                               <div className="link-card" style={{ padding: "12px", borderLeft: "4px solid #ec4899", background: "#fdf2f8", marginTop: "10px", marginBottom: "0" }}>
                                 <div className="link-label" style={{ color: "#be185d" }}>Public Page:</div>
                                 <div className="link-text" style={{ color: "#ec4899", fontWeight: "bold", background: "white" }}>
@@ -573,11 +596,7 @@ export default function DashboardPage() {
                               <details className="api-links-details">
                                 <summary className="toggle-summary"></summary>
                                 <div className="hidden-links-container">
-                                  <div className="link-card" style={{ padding: "10px", margin: "5px 0" }}><div className="link-label">Drive:</div><div className="link-text" style={{ color: "#2563eb" }}>{item.driveLink || "Not found"}</div><button className="copy-btn" onClick={(e) => { e.preventDefault(); copyToClipboard(item.driveLink); }}>COPY</button></div>
-                                  <div className="link-card" style={{ padding: "10px", margin: "5px 0" }}><div className="link-label">Gofile:</div><div className="link-text">{item.gofileLink}</div><button className="copy-btn" onClick={(e) => { e.preventDefault(); copyToClipboard(item.gofileLink); }}>COPY</button></div>
-                                  <div className="link-card" style={{ padding: "10px", margin: "5px 0" }}><div className="link-label">DL Dokan:</div><div className="link-text">{item.dlDokanLink}</div><button className="copy-btn" onClick={(e) => { e.preventDefault(); copyToClipboard(item.dlDokanLink); }}>COPY</button></div>
-                                  <div className="link-card" style={{ padding: "10px", margin: "5px 0" }}><div className="link-label">Drive Cloud:</div><div className="link-text">{item.driveCloudLink}</div><button className="copy-btn" onClick={(e) => { e.preventDefault(); copyToClipboard(item.driveCloudLink); }}>COPY</button></div>
-                                  <div className="link-card" style={{ padding: "10px", margin: "5px 0" }}><div className="link-label">Gcloud:</div><div className="link-text">{item.gcloudLink}</div><button className="copy-btn" onClick={(e) => { e.preventDefault(); copyToClipboard(item.gcloudLink); }}>COPY</button></div>
+                                  {renderApiLinks(item)}
                                 </div>
                               </details>
                             </div>

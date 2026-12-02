@@ -27,8 +27,17 @@ export async function POST(req) {
   try {
     const { videoUrl, folderId, email, customName } = await req.json();
 
-    if (!videoUrl || !folderId || !email) {
+    if (!videoUrl || !email) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    }
+
+    const trimmedUrl = videoUrl.trim();
+    const isDriveLink =
+      /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([a-zA-Z0-9_-]+)/.test(trimmedUrl) ||
+      /^[a-zA-Z0-9_-]{25,}$/.test(trimmedUrl);
+
+    if (!isDriveLink) {
+      return NextResponse.json({ error: "Please provide a valid Google Drive link or File ID." }, { status: 400 });
     }
 
     await connectDB();
@@ -46,133 +55,160 @@ export async function POST(req) {
     });
 
     const pythonScriptPath = path.join(process.cwd(), "main.py");
-    let pythonExecutable = "python3"; 
+    let pythonExecutable = "python3";
     const venvPythonPath = path.join(process.cwd(), "venv", "bin", "python3");
     if (fs.existsSync(venvPythonPath)) pythonExecutable = venvPythonPath;
 
-    // 🚀 এখানে baseUrl এবং কমান্ড আপডেট করা হয়েছে যাতে পাইথন লাইভ আপডেট পাঠাতে পারে
+    // 🚀 এনে baseUrl এবং কমান্ড আপডেট করা হয়েছে যাতে পাইথন লাইভ আপডেট পাঠাতে পারে
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-    const command = `"${pythonExecutable}" "${pythonScriptPath}" --url "${videoUrl}" --folder "${folderId}" --refresh_token "${user.refreshToken}" --client_id "${process.env.GOOGLE_CLIENT_ID}" --client_secret "${process.env.GOOGLE_CLIENT_SECRET}" --custom_name "${customName || ''}" --api_url "${baseUrl}" --job_id "${jobId}"`;
+    const command = `"${pythonExecutable}" "${pythonScriptPath}" --url "${videoUrl}" --folder "${folderId || ''}" --refresh_token "${user.refreshToken}" --client_id "${process.env.GOOGLE_CLIENT_ID}" --client_secret "${process.env.GOOGLE_CLIENT_SECRET}" --custom_name "${customName || ''}" --api_url "${baseUrl}" --job_id "${jobId}"`;
 
     taskQueue.push(async () => {
       console.log(`[Queue] Starting job ${jobId} for: ${email}`);
       try {
-          const { stdout, stderr } = await execPromise(command, { maxBuffer: 1024 * 1024 * 50 });
-          
-          const match = stdout.match(/__FINAL_RESULT_ARRAY__=(.+)/);
-          
-          if (match && match[1]) {
-              const processedQualities = JSON.parse(match[1]); 
-              
-              if (processedQualities.length === 0) throw new Error("No qualities generated");
+        const { stdout, stderr } = await execPromise(command, { maxBuffer: 1024 * 1024 * 50 });
 
-              const finalQualitiesArray = [];
-              let mainMovieName = processedQualities[0].movieName;
-              
-              // 🚀 ১. শুধুমাত্র প্লেয়ার (Abyss) এর জন্য মাস্টার আইডি নেবো
-              const masterDriveId = processedQualities[0].driveId;
-              let masterAbyssId = null;
+        const match = stdout.match(/__FINAL_RESULT_ARRAY__=(.+)/);
 
-              console.log(`[API Queue] Fetching Abyss Player ID ONLY ONCE for Master ID: ${masterDriveId}`);
+        if (match && match[1]) {
+          const processedQualities = JSON.parse(match[1]);
 
-              // 🟢 Abyss Upload (লুপের বাইরে একবারই কল হবে)
-              if (process.env.ABYSS_EMAIL && process.env.ABYSS_PASSWORD) {
-                  try {
-                      const authRes = await fetch('https://api.abyss.to/auth/login', {
-                          method: 'POST', headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({ email: process.env.ABYSS_EMAIL, password: process.env.ABYSS_PASSWORD })
-                      });
-                      const authData = await authRes.json();
-                      if (authData?.token) {
-                          const abyssRes = await fetch(`https://api.abyss.to/v1/remote/drive/${masterDriveId}`, {
-                              method: 'POST', headers: { 'Authorization': `Bearer ${authData.token}`, 'Content-Type': 'application/json' }
-                          });
-                          if (abyssRes.ok) {
-                              const abyssDataFinal = JSON.parse(await abyssRes.text());
-                              if (abyssDataFinal?.id) masterAbyssId = abyssDataFinal.id;
-                          }
-                      }
-                  } catch(e) { console.error("Abyss Failed", e); }
-              }
+          if (processedQualities.length === 0) throw new Error("No qualities generated");
 
-              // 🚀 ২. এবার লুপ চালিয়ে বাকি API গুলো কোয়ালিটি অনুযায়ী ফেচ করবো
-              for (let i = 0; i < processedQualities.length; i++) {
-                  const q = processedQualities[i];
-                  const currentDriveId = q.driveId;
-                  
-                  let dlDokanLink = "Failed", gcloudLink = "Failed", driveCloudLink = "Failed";
-                  const gofileLink = `https://d.instantdl.cfd/dokan/gofile.php?drive_id=${currentDriveId}`;
+          const finalQualitiesArray = [];
+          let mainMovieName = processedQualities[0].movieName;
 
-                  console.log(`[API Queue] Fetching Download APIs for Quality: ${q.quality}`);
+          //  ১. শুধুমাতর পলেয়ার (Abyss) এ জন্য মাস্টর আইডি নেবো
+          const masterDriveId = processedQualities[0].driveId;
+          let masterAbyssId = null;
 
-                  // 🟢 DL Dokan API (প্রতিটা কোয়ালিটির জন্য আলাদা)
-                  try {
-                      if (process.env.DL_DOKAN_API_KEY) {
-                          const dlApiUrl = `https://dldokan.com/userapi/?api_key=${process.env.DL_DOKAN_API_KEY}&drive_id=${currentDriveId}`;
-                          const dlRes = await fetch(dlApiUrl);
-                          const dlData = await dlRes.json();
-                          if (dlData?.success && dlData?.data?.download_url) dlDokanLink = dlData.data.download_url;
-                      }
-                  } catch (err) {}
+          console.log(`[API Queue] Fetching Abyss Player ID ONLY ONCE for Master ID: ${masterDriveId}`);
 
-                  // 🟢 Drive Cloud API (প্রতিটা কোয়ালিটির জন্য আলাদা)
-                  try {
-                      if (process.env.DRIVE_CLOUD_API_KEY) {
-                          const dcRes = await fetch(`http://new.drivecloud.cc/api/v1/${process.env.DRIVE_CLOUD_API_KEY}/${currentDriveId}`);
-                          const dcData = await dcRes.json();
-                          driveCloudLink = dcData?.data?.download_url || dcData?.url || dcData?.link || "Error";
-                      }
-                  } catch (err) {}
-
-                  // 🟢 G Cloud API (প্রতিটা কোয়ালিটির জন্য আলাদা)
-                  try {
-                      if (process.env.GCLOUD_API_KEY) {
-                          const gcApiUrl = `https://gcloud.sbs/api/v1/create/?drive_id=${currentDriveId}&api_key=${process.env.GCLOUD_API_KEY}`;
-                          const gcRes = await fetch(gcApiUrl);
-                          const gcData = await gcRes.json();
-                          if (gcData?.success && gcData?.data?.download_url) gcloudLink = gcData.data.download_url;
-                      }
-                  } catch (err) {}
-
-                  finalQualitiesArray.push({
-                      quality: q.quality,
-                      fileSize: q.fileSize,
-                      driveId: currentDriveId,
-                      driveLink: q.driveLink,
-                      abyssId: masterAbyssId,           // 🚀 শুধু প্লেয়ারটা মাস্টার থেকে কপি করা হলো
-                      gofileLink: gofileLink,
-                      dlDokanLink: dlDokanLink,         // 🟢 আলাদা কোয়ালিটির লিংক
-                      driveCloudLink: driveCloudLink,   // 🟢 আলাদা কোয়ালিটির লিংক
-                      gcloudLink: gcloudLink            // 🟢 আলাদা কোয়ালিটির লিংক
-                  });
-
-                  // ⚠️ API ব্লক এড়াতে প্রতি রিকোয়েস্টের পর ৩.৫ সেকেন্ডের ব্রেক
-                  if (i < processedQualities.length - 1) {
-                      await sleep(3500); 
-                  }
-              }
-
-              // 🗄️ Database Update
-              await GeneratedLink.findOneAndUpdate(
-                { jobId },
-                { 
-                  status: "completed", 
-                  movieName: mainMovieName, 
-                  qualities: finalQualitiesArray,
-                  driveLink: finalQualitiesArray[0].driveLink, 
-                  fileSize: finalQualitiesArray[0].fileSize,   
+          // 🟢 Abyss Upload (ুপের বারে এবারই ক হবে)
+          if (process.env.ABYSS_EMAIL && process.env.ABYSS_PASSWORD) {
+            try {
+              const abyssApiBase = process.env.ABYSS_API_BASE || 'https://api.abyss.to';
+              const authRes = await fetch(`${abyssApiBase}/auth/login`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: process.env.ABYSS_EMAIL, password: process.env.ABYSS_PASSWORD })
+              });
+              const authData = await authRes.json();
+              if (authData?.token) {
+                const abyssApiBase = process.env.ABYSS_API_BASE || 'https://api.abyss.to';
+                const abyssRes = await fetch(`${abyssApiBase}/v1/remote/drive/${masterDriveId}`, {
+                  method: 'POST', headers: { 'Authorization': `Bearer ${authData.token}`, 'Content-Type': 'application/json' }
+                });
+                if (abyssRes.ok) {
+                  const abyssDataFinal = JSON.parse(await abyssRes.text());
+                  if (abyssDataFinal?.id) masterAbyssId = abyssDataFinal.id;
                 }
-              );
-              console.log(`[Queue Success] Job ${jobId} Completed Properly with individual download links!`);
-          } else {
-              throw new Error("Python script failed to return qualities array.");
+              }
+            } catch (e) { console.error("Abyss Failed", e); }
           }
+
+          // 🚀 ২. এার লুপ ালি়ে বাকি API গুো কোয়ালট অনুযায়ী চ করবো
+          for (let i = 0; i < processedQualities.length; i++) {
+            const q = processedQualities[i];
+            const currentDriveId = q.driveId;
+
+            let dlDokanLink = "Failed", gcloudLink = "Failed", driveCloudLink = "Failed";
+            const gofileBase = process.env.GOFILE_CUSTOM_SCRIPT || 'https://d.instantdl.cfd/dokan/gofile.php';
+            const gofileLink = `${gofileBase}?drive_id=${currentDriveId}`;
+
+            console.log(`[API Queue] Fetching Download APIs for Quality: ${q.quality}`);
+
+            // 🟢 DL Dokan API (প্রতিটা ক়ালিটির জনয আলাদা)
+            try {
+              if (process.env.DL_DOKAN_API_KEY) {
+                const dlDokanBase = process.env.DL_DOKAN_API_BASE || 'https://dldokan.com';
+                const dlApiUrl = `${dlDokanBase}/userapi/?api_key=${process.env.DL_DOKAN_API_KEY}&drive_id=${currentDriveId}`;
+                const dlRes = await fetch(dlApiUrl);
+                const dlData = await dlRes.json();
+                if (dlData?.success && dlData?.data?.download_url) dlDokanLink = dlData.data.download_url;
+              }
+            } catch (err) { }
+
+            // 🟢 Drive Cloud API (FilePress / Filebee API Integration)
+            try {
+              if (process.env.DRIVE_CLOUD_API_KEY) {
+                const filebeeDomain = process.env.DRIVE_CLOUD_API_BASE || "https://filebee.xyz";
+
+                const dcRes = await fetch(`${filebeeDomain}/api/v1/file/add`, {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    key: process.env.DRIVE_CLOUD_API_KEY,
+                    id: currentDriveId,
+                    genre: "movie", // অপশনাল, মুভির জন্য ফিক্সড রাখলাম
+                    isAutoUploadToStream: true
+                  })
+                });
+
+                const dcData = await dcRes.json();
+
+                // FilePress এর রেসপন্স থেকে _id নিয়ে লিংক ৈরি করা
+                if (dcData && dcData.status === true && dcData.data && dcData.data._id) {
+                  driveCloudLink = `${filebeeDomain}/file/${dcData.data._id}`;
+                } else {
+                  driveCloudLink = "Error";
+                }
+              }
+            } catch (err) {
+              driveCloudLink = "Error";
+            }
+
+            //  G Cloud API (প্রিটা কোয়ালটির জন্য আলদা)
+            try {
+              if (process.env.GCLOUD_API_KEY) {
+                const gcloudBase = process.env.GCLOUD_API_BASE || 'https://gcloud.sbs';
+                const gcApiUrl = `${gcloudBase}/api/v1/create/?drive_id=${currentDriveId}&api_key=${process.env.GCLOUD_API_KEY}`;
+                const gcRes = await fetch(gcApiUrl);
+                const gcData = await gcRes.json();
+                if (gcData?.success && gcData?.data?.download_url) gcloudLink = gcData.data.download_url;
+              }
+            } catch (err) { }
+
+            finalQualitiesArray.push({
+              quality: q.quality,
+              fileSize: q.fileSize,
+              driveId: currentDriveId,
+              driveLink: q.driveLink,
+              abyssId: masterAbyssId,           // 🚀 শুধ প্লে়ারট মাস্টার থেে কপি কর হল
+              gofileLink: gofileLink,
+              dlDokanLink: dlDokanLink,         // 🟢 আলাদা কোয়ালিটর লিংক
+              driveCloudLink: driveCloudLink,   // 🟢 আলাদ কোয়ালিটি লংক
+              gcloudLink: gcloudLink            // 🟢 আলাদা ক়ালিটির লি
+            });
+
+            // ⚠️ API বল এড়াতে পরত রিকোয়স্টর পর ৩.৫ সেকেন্ডের বরেক
+            if (i < processedQualities.length - 1) {
+              await sleep(3500);
+            }
+          }
+
+          // 🗄️ Database Update
+          await GeneratedLink.findOneAndUpdate(
+            { jobId },
+            {
+              status: "completed",
+              movieName: mainMovieName,
+              qualities: finalQualitiesArray,
+              driveLink: finalQualitiesArray[0].driveLink,
+              fileSize: finalQualitiesArray[0].fileSize,
+            }
+          );
+          console.log(`[Queue Success] Job ${jobId} Completed Properly with individual download links!`);
+        } else {
+          throw new Error("Python script failed to return qualities array.");
+        }
       } catch (error) {
-          console.error(`[Queue Error] Job ${jobId} Failed! Reason:`, error.message || error);
-          await GeneratedLink.findOneAndUpdate({ jobId }, { status: "failed", movieName: "Process Failed!" });
+        console.error(`[Queue Error] Job ${jobId} Failed! Reason:`, error.message || error);
+        await GeneratedLink.findOneAndUpdate({ jobId }, { status: "failed", movieName: "Process Failed!" });
       }
     });
-    
+
     processNextInQueue();
     return NextResponse.json({ success: true, jobId, message: "Processing started in background!" }, { status: 200 });
 
