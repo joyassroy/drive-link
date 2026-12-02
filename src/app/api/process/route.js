@@ -86,13 +86,13 @@ export async function POST(req) {
 
           console.log(`[API Queue] Fetching Abyss Player ID ONLY ONCE for Master ID: ${masterDriveId}`);
 
-          // 🟢 Abyss Upload (আগে ABYSS_API_KEY, না থাকলে email/password দিয়ে login)
-          if (process.env.ABYSS_API_KEY || (process.env.ABYSS_EMAIL && process.env.ABYSS_PASSWORD)) {
+          // 🟢 Abyss Upload (আগে email/password দিয়ে login token নেবে, না থাকলে ABYSS_API_KEY)
+          if ((process.env.ABYSS_EMAIL && process.env.ABYSS_PASSWORD) || process.env.ABYSS_API_KEY) {
             try {
               const abyssApiBase = (process.env.ABYSS_API_BASE || 'https://api.abyss.to').replace(/\/+$/, '');
-              let abyssToken = process.env.ABYSS_API_KEY || null;
+              let abyssToken = null;
 
-              if (!abyssToken && process.env.ABYSS_EMAIL && process.env.ABYSS_PASSWORD) {
+              if (process.env.ABYSS_EMAIL && process.env.ABYSS_PASSWORD) {
                 const authRes = await fetch(`${abyssApiBase}/auth/login`, {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
@@ -101,6 +101,10 @@ export async function POST(req) {
                 const authData = await authRes.json();
                 if (authData?.token) abyssToken = authData.token;
                 else console.error("[Abyss Auth Failed]", authData);
+              }
+
+              if (!abyssToken && process.env.ABYSS_API_KEY) {
+                abyssToken = process.env.ABYSS_API_KEY;
               }
 
               if (abyssToken) {
