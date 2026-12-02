@@ -59,8 +59,10 @@ export async function POST(req) {
     const venvPythonPath = path.join(process.cwd(), "venv", "bin", "python3");
     if (fs.existsSync(venvPythonPath)) pythonExecutable = venvPythonPath;
 
-    // 🚀 এনে baseUrl এবং কমান্ড আপডেট করা হয়েছে যাতে পাইথন লাইভ আপডেট পাঠাতে পারে
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+    // 🚀 এখানে baseUrl এবং কমান্ড আপডেট করা হয়েছে যাতে পাইথন লাইভ আপডেট পাঠাতে পারে
+    const baseUrl =
+      process.env.NEXT_PUBLIC_BASE_URL ||
+      (process.env.NEXTAUTH_URL ? process.env.NEXTAUTH_URL.replace(/\/+$/, "") : `http://localhost:${process.env.PORT || 3000}`);
     const command = `"${pythonExecutable}" "${pythonScriptPath}" --url "${videoUrl}" --folder "${folderId || ''}" --refresh_token "${user.refreshToken}" --client_id "${process.env.GOOGLE_CLIENT_ID}" --client_secret "${process.env.GOOGLE_CLIENT_SECRET}" --custom_name "${customName || ''}" --api_url "${baseUrl}" --job_id "${jobId}"`;
 
     taskQueue.push(async () => {
