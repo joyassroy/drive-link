@@ -9,7 +9,7 @@ export async function GET(req) {
     if (!id) return NextResponse.json({ error: "ID missing" }, { status: 400 });
 
     if (mongoose.connection.readyState !== 1) {
-      await mongoose.connect(process.env.MONGODB_URI);
+      await mongoose.connect(process.env.MONGO_URI || process.env.MONGODB_URI);
     }
 
     const db = mongoose.connection.db;

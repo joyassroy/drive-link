@@ -116,7 +116,34 @@ export async function POST(req) {
                 if (abyssRes.ok) {
                   const abyssDataFinal = JSON.parse(abyssText);
                   masterAbyssId = abyssDataFinal?.id || abyssDataFinal?.slug || null;
-                  if (!masterAbyssId) console.error("[Abyss Unexpected Response]", abyssDataFinal);
+                  if (!masterAbyssId) {
+                    console.error("[Abyss Unexpected Response]", abyssDataFinal);
+                  } else {
+                    // Abyss অনেক সময় duplicate/remote job ID রিটার্ন করে; তাই /v1/resources থেকে আসল playable ID যাচাই করা হচ্ছে
+                    await sleep(2500);
+                    try {
+                      const resList = await fetch(`${abyssApiBase}/v1/resources?maxResults=5`, {
+                        headers: { 'Authorization': `Bearer ${abyssToken}` }
+                      });
+                      if (resList.ok) {
+                        const listData = await resList.json();
+                        const items = Array.isArray(listData?.items) ? listData.items : [];
+                        const exactMatch = items.find((item) => !item.isDir && item.id === masterAbyssId);
+                        if (!exactMatch && items.length > 0) {
+                          const recentReady = items.find(
+                            (item) => !item.isDir && item.status === "ready" &&
+                              (Date.now() - new Date(item.updatedAt || item.createdAt).getTime()) < 120000
+                          );
+                          if (recentReady?.id) {
+                            console.log(`[Abyss] Resolved temporary ID ${masterAbyssId} -> ${recentReady.id}`);
+                            masterAbyssId = recentReady.id;
+                          }
+                        }
+                      }
+                    } catch (lookupErr) {
+                      console.error("[Abyss Resource Lookup Error]", lookupErr?.message || lookupErr);
+                    }
+                  }
                 } else {
                   console.error(`[Abyss Upload Failed ${abyssRes.status}]`, abyssText);
                 }
